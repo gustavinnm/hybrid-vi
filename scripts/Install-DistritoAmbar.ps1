@@ -4,7 +4,8 @@ param(
     [string] $Destination = (Join-Path $env:LOCALAPPDATA 'Programs/DistritoAmbar'),
     [string] $RuntimeSource,
     [switch] $ChooseFolder,
-    [switch] $NoLaunch
+    [switch] $NoLaunch,
+    [switch] $VerifyOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -18,14 +19,14 @@ if ($ChooseFolder) {
         $Destination = Join-Path $dialog.SelectedPath 'DistritoAmbar'
     } finally { $dialog.Dispose() }
 }
-if (Get-Process -Name larp-owned-uav -ErrorAction SilentlyContinue) { throw 'Encerre a sessão do motor antes de atualizar a instalação.' }
+if (!$VerifyOnly -and (Get-Process -Name larp-owned-uav -ErrorAction SilentlyContinue)) { throw 'Encerre a sessão do motor antes de atualizar a instalação.' }
 $port = Join-Path $env:LOCALAPPDATA 'LarpPort'
-if (!$RuntimeSource) {
+if (!$VerifyOnly -and !$RuntimeSource) {
     $localRuntime = Join-Path $port 'windows-v1.2.1/Larp'
     $RuntimeSource = Join-Path $PSScriptRoot 'runtime'
     if (!(Test-Path -LiteralPath $RuntimeSource)) { $RuntimeSource = $localRuntime }
 }
-if (!(Test-Path -LiteralPath (Join-Path $RuntimeSource 'bin/larp-owned-uav.exe') -PathType Leaf)) {
+if ($RuntimeSource -and !(Test-Path -LiteralPath (Join-Path $RuntimeSource 'bin/larp-owned-uav.exe') -PathType Leaf)) {
     if ($PSBoundParameters.ContainsKey('RuntimeSource')) { throw 'O pacote informado não contém bin/larp-owned-uav.exe.' }
     $RuntimeSource = $null
 }
@@ -36,6 +37,8 @@ foreach ($name in @('Start-DistritoAmbar.ps1','Start-DistritoEngine.ps1','Start-
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $dest -Force
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'controls.example.ini') -Destination $dest -Force
+$controlsLicense = Join-Path $PSScriptRoot '../LICENSE-controls.txt'
+if (Test-Path -LiteralPath $controlsLicense -PathType Leaf) { Copy-Item -LiteralPath $controlsLicense -Destination $dest -Force }
 if ($RuntimeSource) {
 foreach ($name in @('D3D12','dlss','fsr','dittosr','shader-replace','larp-owned-uav.exe','msvcp140.dll','vcruntime140_1.dll','vcruntime140.dll','SDL3.dll')) {
     $source = Join-Path $RuntimeSource "bin/$name"
@@ -55,6 +58,7 @@ if (Test-Path -LiteralPath (Join-Path $portableShell 'pwsh.exe') -PathType Leaf)
     Copy-Item -LiteralPath $portableShell -Destination $portableDestination -Recurse -Force
 }
 $launcherShell = if (Test-Path -LiteralPath $installedShell -PathType Leaf) { $installedShell } else { (Get-Process -Id $PID).Path }
+if ($VerifyOnly) { return }
 if ($RuntimeSource) {
 foreach ($name in @('LICENSE','LICENSE.txt','README.txt','BUILD.txt','options.ini')) {
     $source = Join-Path $RuntimeSource $name
@@ -84,7 +88,7 @@ $shell = New-Object -ComObject WScript.Shell
 foreach ($folder in @([Environment]::GetFolderPath('DesktopDirectory'), [Environment]::GetFolderPath('Programs'))) {
     $link = $shell.CreateShortcut((Join-Path $folder 'Hybrid VI.lnk'))
     $link.TargetPath = $launcherShell
-    $link.Arguments = '-NoProfile -STA -WindowStyle Hidden -File "' + (Join-Path $dest 'Start-DistritoAmbar.ps1') + '"'
+    $link.Arguments = '-NoProfile -ExecutionPolicy RemoteSigned -STA -WindowStyle Hidden -File "' + (Join-Path $dest 'Start-DistritoAmbar.ps1') + '"'
     $link.IconLocation = (Join-Path $dest 'DistritoAmbar.ico') + ',0'
     $link.WorkingDirectory = $dest
     $link.Description = 'Hybrid VI'

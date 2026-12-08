@@ -58,15 +58,15 @@ if (Test-Path -LiteralPath (Join-Path $portableShell 'pwsh.exe') -PathType Leaf)
     Copy-Item -LiteralPath $portableShell -Destination $portableDestination -Recurse -Force
 }
 $launcherShell = if (Test-Path -LiteralPath $installedShell -PathType Leaf) { $installedShell } else { (Get-Process -Id $PID).Path }
-if ($VerifyOnly) { return }
 if ($RuntimeSource) {
-foreach ($name in @('LICENSE','LICENSE.txt','README.txt','BUILD.txt','options.ini')) {
+foreach ($name in @('LICENSE','LICENSE.txt','LICENSE-Direct3D12.txt','README.txt','BUILD.txt','options.ini')) {
     $source = Join-Path $RuntimeSource $name
     if (!(Test-Path -LiteralPath $source) -and $name -eq 'LICENSE') { $source = Join-Path $PSScriptRoot '../larp-1.2.1/LICENSE' }
     if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination $runtime -Force }
 }
 
 }
+if ($VerifyOnly) { return }
 $user = (New-Item -ItemType Directory -Path (Join-Path $env:LOCALAPPDATA 'DistritoAmbar') -Force).FullName
 $profile = Join-Path $user 'perfil.json'
 $state = if (Test-Path -LiteralPath $profile) { Get-Content -LiteralPath $profile -Raw | ConvertFrom-Json -AsHashtable } else { @{} }

@@ -13,6 +13,10 @@ $exe = Get-Item -LiteralPath (Join-Path $p.Game 'game_scarlett_master.exe')
 $runtime = Get-Item -LiteralPath (Join-Path $p.Runtime 'bin/larp-owned-uav.exe')
 $data = Join-Path $p.Data $p.Session
 if ($Action -in @('Play','Prepare')) {
+    $tables = @('bcpack-tables.bin','data/bcpack-tables.bin')
+    if (!($tables | Where-Object { Test-Path -LiteralPath (Join-Path $exe.Directory.FullName $_) -PathType Leaf })) {
+        throw 'A pasta selecionada precisa conter bcpack-tables.bin na raiz ou dentro de data. O motor já está instalado.'
+    }
     . (Join-Path $PSScriptRoot 'DistritoIni.ps1')
     $settingsFile = Join-Path $data '7952987A/settings.ini'
     if ($p.Picture) { Set-DistritoIniValues $settingsFile $p.Picture 'picture' }
@@ -76,7 +80,7 @@ $options = @{
     PipelineHoldWorkers = 6
     KeptMipsMiB = 320
     DirectStorageCacheGB = 1
-    NvidiaShadowReplacement = 'od'
+    NvidiaShadowReplacement = 'auto'
 }
 if (Test-Path -LiteralPath $ddsIndex -PathType Leaf) { $options.PreparedTextureDirectory = $catalog }
 foreach ($key in @('LegacyWindowsPsoDirectory','PreparedRpf9Directory')) {

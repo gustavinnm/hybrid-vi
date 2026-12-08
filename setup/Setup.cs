@@ -31,9 +31,11 @@ internal static class Setup
             string options = verify
                 ? " -VerifyOnly -Destination " + Quote(installed)
                 : " -ChooseFolder";
+            options += " -RuntimeSource " + Quote(Path.Combine(work, "scripts", "runtime"));
             RunScript(work, Path.Combine(work, "portable", "pwsh", "pwsh.exe"), script, options, trace);
             if (verify)
             {
+                VerifyEngine(installed);
                 RunScript(installed, Path.Combine(installed, "portable", "pwsh", "pwsh.exe"),
                     Path.Combine(installed, "Start-DistritoAmbar.ps1"),
                     " -ProfileDirectory " + Quote(Path.Combine(work, "profile")) + " -Preview " + Quote(preview) + " -PreviewTab 1", trace);
@@ -57,6 +59,25 @@ internal static class Setup
             try { if (Directory.Exists(work)) Directory.Delete(work, true); }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    private static void VerifyEngine(string installed)
+    {
+        string engine = Path.Combine(installed, "runtime", "bin", "larp-owned-uav.exe");
+        var start = new ProcessStartInfo(engine, "--version")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = Path.GetDirectoryName(engine),
+            RedirectStandardOutput = true
+        };
+        using (Process child = Process.Start(start))
+        {
+            string version = child.StandardOutput.ReadToEnd().Trim();
+            child.WaitForExit();
+            if (child.ExitCode != 0 || !version.StartsWith("larp ", StringComparison.Ordinal))
+                throw new InvalidDataException("O motor instalado não respondeu à verificação de versão.");
         }
     }
 

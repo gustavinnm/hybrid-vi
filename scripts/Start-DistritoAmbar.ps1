@@ -19,8 +19,8 @@ $settings = @{
     PreparedRpf9Directory = Join-Path $port 'bc11-validation/bc18-prepared-rpf9'
     Bink = ''
     Console = 'series-x'; Session = 'intro'; Resolution = '1920x1080'; Fps = '60'
-    Upscaler = 'dlss'; Scale = '1'; Fg = 'off'; Generator = 'dlss'; Detail = 'full'
-    Reflex = 'on'; Hdr = $false; Bvh = $true; Input = 'auto'; Prepared = $false
+    Upscaler = 'off'; Scale = '1'; Fg = 'off'; Generator = 'dlss'; Detail = 'full'
+    Reflex = 'off'; Hdr = $false; Bvh = $true; Input = 'auto'; Prepared = $false
     Picture = @{}; Advanced = @{}
 }
 if (!(Test-Path -LiteralPath $settings.Cache)) { $settings.Cache = Join-Path $root 'cache' }
@@ -317,6 +317,11 @@ $ui.FindName('Save').Add_Click({
 $ui.FindName('Logs').Add_Click({ Start-Process explorer.exe -ArgumentList ('"' + $logDir + '"') })
 foreach ($action in @('Play','Prepare','Verify','Textures')) {
     $button = $ui.FindName($action)
+    if ($action -eq 'Textures' -and !(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'tools/pc_xg.dll') -PathType Leaf)) {
+        $button.IsEnabled = $false
+        $button.ToolTip = 'A conversão DDS requer as ferramentas opcionais. O motor carrega as texturas normalmente pelo jogo.'
+        [Windows.Controls.ToolTipService]::SetShowOnDisabled($button, $true)
+    }
     $button.Tag = $action
     $button.Add_Click({
         param($sender,$eventArgs)

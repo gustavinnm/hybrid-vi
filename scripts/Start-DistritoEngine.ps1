@@ -5,6 +5,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+$PSStyle.OutputRendering = 'PlainText'
+$ErrorView = 'ConciseView'
+. (Join-Path $PSScriptRoot 'DistritoBcpack.ps1')
 $p = Get-Content -LiteralPath $Configuration -Raw | ConvertFrom-Json -AsHashtable
 $root = Split-Path -Parent $Configuration
 $logDir = Join-Path $root 'logs'
@@ -13,8 +17,7 @@ $exe = Get-Item -LiteralPath (Join-Path $p.Game 'game_scarlett_master.exe')
 $runtime = Get-Item -LiteralPath (Join-Path $p.Runtime 'bin/larp-owned-uav.exe')
 $data = Join-Path $p.Data $p.Session
 if ($Action -in @('Play','Prepare')) {
-    $tables = @('bcpack-tables.bin','data/bcpack-tables.bin')
-    if (!($tables | Where-Object { Test-Path -LiteralPath (Join-Path $exe.Directory.FullName $_) -PathType Leaf })) {
+    if (!(Find-DistritoBcpackTable $exe.Directory.FullName)) {
         throw 'A pasta selecionada precisa conter bcpack-tables.bin na raiz ou dentro de data. O motor já está instalado.'
     }
     . (Join-Path $PSScriptRoot 'DistritoIni.ps1')

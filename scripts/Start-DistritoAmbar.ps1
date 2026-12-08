@@ -3,6 +3,7 @@ param([string] $Preview, [ValidateRange(0,4)][int] $PreviewTab = 0, [string] $Pr
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'DistritoIni.ps1')
+. (Join-Path $PSScriptRoot 'DistritoBcpack.ps1')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
 $root = if ($ProfileDirectory) { [IO.Path]::GetFullPath($ProfileDirectory) } else { Join-Path $env:LOCALAPPDATA 'DistritoAmbar' }
 $configPath = Join-Path $root 'perfil.json'
@@ -328,6 +329,22 @@ foreach ($action in @('Play','Prepare','Verify','Textures')) {
         try {
             if ($script:worker -or (Get-Process -Name larp-owned-uav -ErrorAction SilentlyContinue)) { throw 'Já existe uma sessão do motor.' }
             Save-Settings
+            if ($sender.Tag -in @('Play','Prepare')) {
+                if (!(Test-Path -LiteralPath (Join-Path $settings.Game 'game_scarlett_master.exe') -PathType Leaf)) {
+                    throw 'Selecione a pasta que contém game_scarlett_master.exe.'
+                }
+                if (!(Find-DistritoBcpackTable $settings.Game)) {
+                    $picker = [Microsoft.Win32.OpenFileDialog]::new()
+                    $picker.Filter = 'Tabela BCPack (bcpack-tables.bin)|bcpack-tables.bin'
+                    $picker.InitialDirectory = $settings.Game
+                    $picker.Title = 'Selecione uma cópia local de bcpack-tables.bin'
+                    if (!$picker.ShowDialog($ui)) {
+                        $status.Text = 'Falta bcpack-tables.bin. Clique em Jogar para selecionar uma cópia local.'
+                        return
+                    }
+                    Import-DistritoBcpackTable $picker.FileName $settings.Game
+                }
+            }
             if ($sender.Tag -eq 'Textures' -and !$settings.Textures) { throw 'Escolha a pasta de destino dos DDS antes de converter.' }
             $start = [Diagnostics.ProcessStartInfo]::new((Get-Process -Id $PID).Path)
             $start.UseShellExecute = $false
@@ -336,6 +353,7 @@ foreach ($action in @('Play','Prepare','Verify','Textures')) {
                 $start.ArgumentList.Add($arg)
             }
             $start.RedirectStandardError = $true
+            $start.StandardErrorEncoding = [Text.Encoding]::UTF8
             $script:worker = [Diagnostics.Process]::Start($start)
             $script:errors = $script:worker.StandardError.ReadToEndAsync()
             $script:action = $sender.Tag

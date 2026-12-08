@@ -30,7 +30,7 @@ try {
         $zip = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Create, $true)
         try {
             $scripts = Join-Path $repo 'scripts'
-            foreach ($name in @('Start-DistritoAmbar.ps1','Start-DistritoEngine.ps1','Start-Port.ps1','DistritoIni.ps1',
+            foreach ($name in @('Start-DistritoAmbar.ps1','Start-DistritoEngine.ps1','Start-Port.ps1','DistritoIni.ps1','DistritoBcpack.ps1',
                     'Install-DistritoAmbar.ps1','DistritoAmbar.xaml','DistritoAmbar.ico','HybridVI.png',
                     'MareDeNeon.jpg','ttdb-texturas-pc.py','controls.example.ini')) {
                 $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $scripts $name), "scripts/$name")

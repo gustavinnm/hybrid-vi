@@ -33,7 +33,7 @@ if ($RuntimeSource -and !(Test-Path -LiteralPath (Join-Path $RuntimeSource 'bin/
 $dest = (New-Item -ItemType Directory -Path $Destination -Force).FullName
 $runtime = (New-Item -ItemType Directory -Path (Join-Path $dest 'runtime/bin') -Force).Parent.FullName
 $bin = Join-Path $runtime 'bin'
-foreach ($name in @('Start-DistritoAmbar.ps1','Start-DistritoEngine.ps1','Start-Port.ps1','DistritoIni.ps1','DistritoAmbar.xaml','DistritoAmbar.ico','HybridVI.png','MareDeNeon.jpg','ttdb-texturas-pc.py')) {
+foreach ($name in @('Start-DistritoAmbar.ps1','Start-DistritoEngine.ps1','Start-Port.ps1','DistritoIni.ps1','DistritoBcpack.ps1','DistritoAmbar.xaml','DistritoAmbar.ico','HybridVI.png','MareDeNeon.jpg','ttdb-texturas-pc.py')) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $dest -Force
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'controls.example.ini') -Destination $dest -Force

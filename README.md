@@ -10,7 +10,7 @@ Launcher experimental para Windows x64, com perfis Series S e Series X, controle
 
 O primeiro uso de cada perfil pode preparar shaders e pipelines locais. As próximas sessões reutilizam o cache compatível. O ZIP da beta 1 oferece somente o launcher.
 
-A instalação do jogo precisa fornecer `bcpack-tables.bin` na raiz ou dentro de `data`. O motor lê essa cópia quando abre o jogo. Se o arquivo estiver ausente, o launcher informa o caminho esperado.
+A instalação do jogo precisa fornecer `bcpack-tables.bin` na raiz ou dentro de `data`. O motor lê essa cópia quando abre o jogo. Se o arquivo estiver ausente, **Jogar** abre um seletor para importar uma cópia local dessa tabela.
 
 O instalador traz o motor híbrido baseado no LARP, shaders substitutos do projeto, Direct3D 12 Agility e PowerShell portátil. A release inclui o código-fonte correspondente do motor sob GPL-3.0-or-later. Use uma instalação de jogo autorizada. DLSS, FSR, DittoSR e a conversão DDS dependem dos respectivos complementos opcionais.
 
